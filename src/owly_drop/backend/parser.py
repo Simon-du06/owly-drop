@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Turns the lines the `owly` command prints into events.
 
-This follows what owly 0.4.x prints (crates/owly-cli/src/radio.rs and airdrop.rs in
+This follows what owly 0.5.x prints (crates/owly-cli/src/radio.rs and airdrop.rs in
 https://github.com/t4t5/owly). It is plain Python with no GLib, so it is easy to test.
 Names and paths come from the sender's device: they are only ever displayed.
 """

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A fake owly for Owly Drop's tests: prints what owly 0.4.2 prints, without a radio.
+# A fake owly for Owly Drop's tests: prints what owly 0.5.0 prints, without a radio.
 # FAKE_OWLY_RADIO=busy     `radio up` fails the way a busy radio does
 # FAKE_OWLY_RADIO=drop     `radio up` comes up, then the radio goes down by itself
 # FAKE_OWLY_RECEIVE=link   `receive` is offered a link instead of a file

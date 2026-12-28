@@ -99,7 +99,7 @@ src/owly_drop/
 └── formatting.py
 ```
 
-It was written against Owly 0.4.2. Settings are stored in GSettings under `io.github.Simon_du06.OwlyDrop`. Setting `OWLY_BIN=/path/to/owly` makes it use another `owly` binary.
+It was written against Owly 0.5.0. Settings are stored in GSettings under `io.github.Simon_du06.OwlyDrop`. Setting `OWLY_BIN=/path/to/owly` makes it use another `owly` binary.
 
 ## Development
 

@@ -75,6 +75,10 @@ def test_browse_lines():
     assert parser.parse_browse(line) == parser.FoundReceiver(
         "a1b2c3d4e5f6", "Alice's iPhone", "[fe80::1%awdl0]:8770"
     )
+    awdl_peer = 'aa:bb:cc:dd:ee:ff "Alice\'s iPhone" ([fe80::1%awdl0]:8770)'
+    assert parser.parse_browse(awdl_peer) == parser.FoundReceiver(
+        "aa:bb:cc:dd:ee:ff", "Alice's iPhone", "[fe80::1%awdl0]:8770"
+    )
     assert parser.parse_browse("looking...") is None
 
 
