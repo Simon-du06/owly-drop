@@ -50,6 +50,7 @@ class Application(Adw.Application):
         self._add_action("accept-request", lambda *_args: self._answer_request(True))
         self._add_action("decline-request", lambda *_args: self._answer_request(False))
         self.set_accels_for_action("win.send-files", ["<primary>o"])
+        self.set_accels_for_action("win.send-link", ["<primary>l"])
         self._handle_unix_signals()
 
     def do_activate(self) -> None:

@@ -8,6 +8,52 @@ from gi.repository import Adw, GObject, Gtk
 
 from . import RESOURCE_PREFIX
 from .backend import Browser, OwlyError
+from .backend.transfer import is_http_url
+
+
+class LinkDialog(Adw.AlertDialog):
+    """Asks for a URL to send; "chosen" gives the validated URL."""
+
+    __gtype_name__ = "OwlyDropLinkDialog"
+    __gsignals__ = {"chosen": (GObject.SignalFlags.RUN_FIRST, None, (str,))}
+
+    def __init__(self, initial_url: str = "") -> None:
+        super().__init__(heading=_("Send Link"))
+        self.add_response("cancel", _("_Cancel"))
+        self.add_response("send", _("_Send"))
+        self.set_response_appearance("send", Adw.ResponseAppearance.SUGGESTED)
+        self.set_default_response("send")
+        self.set_close_response("cancel")
+
+        self.entry = Gtk.Entry(
+            placeholder_text="https://example.com",
+            input_purpose=Gtk.InputPurpose.URL,
+        )
+        self.entry.connect("changed", self._on_changed)
+        self.entry.connect("activate", self._on_activate)
+        self.set_extra_child(self.entry)
+        self.connect("response", self._on_response)
+        self.connect("map", lambda _dialog: self.entry.grab_focus())
+
+        if initial_url:
+            self.entry.set_text(initial_url)
+            self.entry.select_region(0, -1)
+        self._on_changed(self.entry)
+
+    def _on_changed(self, entry: Gtk.Entry) -> None:
+        self.set_response_enabled("send", is_http_url(entry.get_text()))
+
+    def _on_activate(self, _entry: Gtk.Entry) -> None:
+        url = self.entry.get_text().strip()
+        if is_http_url(url):
+            self.emit("chosen", url)
+            self.force_close()
+
+    def _on_response(self, _dialog: Adw.AlertDialog, response: str) -> None:
+        if response == "send":
+            url = self.entry.get_text().strip()
+            if is_http_url(url):
+                self.emit("chosen", url)
 
 
 @Gtk.Template(resource_path=f"{RESOURCE_PREFIX}/ui/send-dialog.ui")
@@ -22,9 +68,14 @@ class SendDialog(Adw.Dialog):
     device_list = Gtk.Template.Child()
     retry_button = Gtk.Template.Child()
 
-    def __init__(self, file_count: int, browser: Browser) -> None:
+    def __init__(self, file_count: int | None, browser: Browser) -> None:
         super().__init__()
-        self.set_title(ngettext("Send {n} File", "Send {n} Files", file_count).format(n=file_count))
+        if file_count is None:
+            self.set_title(_("Send Link"))
+        else:
+            self.set_title(
+                ngettext("Send {n} File", "Send {n} Files", file_count).format(n=file_count)
+            )
         self.browser = browser
         browser.connect("found", self._on_found)
         browser.connect("finished", self._on_finished)

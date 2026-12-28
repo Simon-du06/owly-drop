@@ -4,6 +4,9 @@ All notable changes to Owly Drop are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+- Send links to an iPhone (**Send Link…**, <kbd>Ctrl</kbd>+<kbd>L</kbd>, or dropping a link onto the window), pre-filling from the clipboard when it holds a URL.
+
 ### Changed
 - The Open button of a received file has its own icon, so it no longer looks like Show in Folder.
 - Screenshots in the README and in the AppStream metainfo.

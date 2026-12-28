@@ -26,7 +26,7 @@ Owly Drop is a graphical front end for [**Owly**](https://github.com/t4t5/owly),
 - **Visible to iPhones** switch: brings Owly's radio up, then starts receiving. Turning it off, or closing the window, gives Wi-Fi back.
 - **Incoming requests**: a dialog, plus a notification with Accept and Decline buttons when the window isn't in front, showing who sends what. You can also accept everything automatically.
 - **Received files**: a list with buttons to open each file or show it in its folder. Links are shown, never opened by themselves.
-- **Sending**: pick files (<kbd>Ctrl</kbd>+<kbd>O</kbd>) or drop them onto the window, choose a nearby iPhone, and follow the progress bar. A transfer can be cancelled.
+- **Sending**: pick files (<kbd>Ctrl</kbd>+<kbd>O</kbd>), send a link (<kbd>Ctrl</kbd>+<kbd>L</kbd>), or drop files or links onto the window, choose a nearby iPhone, and follow the progress bar. A transfer can be cancelled.
 - **Settings**: the **name** iPhones see and the **download folder**.
 - A collapsible **technical log** with Owly's raw output, for when something goes wrong.
 - English and French.
@@ -67,7 +67,7 @@ Then open **Owly Drop** from your app grid.
 2. On the iPhone, set AirDrop to **Everyone for 10 Minutes**, tap **Share** on a photo, then pick your computer in the AirDrop row.
 3. Accept on the computer. The file lands in your download folder.
 
-**Send**: click **Send Files…** or drop files on the window, wait for the iPhone to show up in the list, and click it. The iPhone should be unlocked with AirDrop set to Everyone.
+**Send**: click **Send Files…**, **Send Link…**, or drop files or links on the window, wait for the iPhone to show up in the list, and click it. The iPhone should be unlocked with AirDrop set to Everyone.
 
 Owly's [known issues](https://github.com/t4t5/owly#known-issues) apply. If the computer stops showing up on the iPhone, close and reopen the share sheet, or restart the iPhone.
 

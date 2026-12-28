@@ -5,15 +5,16 @@ import time
 from gettext import gettext as _
 from gettext import ngettext
 
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
 
 from . import RESOURCE_PREFIX
 from .backend import Browser, OwlyError, Request, Session, Transfer
 from .backend.session import OFF, STARTING, STOPPING, UP
+from .backend.transfer import is_http_url
 from .formatting import files_label
 from .received_row import ReceivedRow
 from .request_dialog import RequestDialog, request_body, request_heading
-from .send_dialog import SendDialog
+from .send_dialog import LinkDialog, SendDialog
 from .settings import Settings
 from .transfer_row import TransferRow
 
@@ -63,12 +64,18 @@ class Window(Adw.ApplicationWindow):
         drop_target = Gtk.DropTarget.new(Gdk.FileList, Gdk.DragAction.COPY)
         drop_target.connect("drop", self._on_drop)
         self.add_controller(drop_target)
+        link_drop = Gtk.DropTarget.new(GObject.TYPE_STRING, Gdk.DragAction.COPY)
+        link_drop.connect("drop", self._on_drop_text)
+        self.add_controller(link_drop)
         self._sync_status()
 
     def _add_actions(self) -> None:
         send = Gio.SimpleAction.new("send-files", None)
         send.connect("activate", lambda *_args: self._choose_files())
         self.add_action(send)
+        send_link = Gio.SimpleAction.new("send-link", None)
+        send_link.connect("activate", lambda *_args: self._choose_link())
+        self.add_action(send_link)
         toast = Gio.SimpleAction.new("toast", GLib.VariantType.new("s"))
         toast.connect("activate", lambda _action, text: self.toast(text.get_string()))
         self.add_action(toast)
@@ -216,29 +223,59 @@ class Window(Adw.ApplicationWindow):
         paths = [files.get_item(i).get_path() for i in range(files.get_n_items())]
         self.send_files([path for path in paths if path])
 
+    def _choose_link(self) -> None:
+        self.get_clipboard().read_text_async(None, self._on_clipboard_text)
+
+    def _on_clipboard_text(self, clipboard: Gdk.Clipboard, result: Gio.AsyncResult) -> None:
+        initial = ""
+        try:
+            text = (clipboard.read_text_finish(result) or "").strip()
+            if is_http_url(text):
+                initial = text
+        except GLib.Error:
+            pass
+        dialog = LinkDialog(initial)
+        dialog.connect("chosen", lambda _dialog, url: self.send_url(url))
+        dialog.present(self)
+
     def _on_drop(self, _target: Gtk.DropTarget, value: Gdk.FileList, _x, _y) -> bool:
         paths = [f.get_path() for f in value.get_files() if f.get_path()]
         if paths:
             self.send_files(paths)
         return bool(paths)
 
+    def _on_drop_text(self, _target: Gtk.DropTarget, value: str, _x, _y) -> bool:
+        url = (value or "").strip()
+        if not is_http_url(url):
+            return False
+        self.send_url(url)
+        return True
+
     def send_files(self, paths: list[str]) -> None:
+        self._start_send(lambda: self._pick_receiver(paths=paths))
+
+    def send_url(self, url: str) -> None:
+        self._start_send(lambda: self._pick_receiver(url=url))
+
+    def _start_send(self, when_ready) -> None:
         if self.session.state == OFF:
             self.toast(_("Turning the radio on…"))
         try:
-            self.session.when_up(lambda: self._pick_receiver(paths))
+            self.session.when_up(when_ready)
         except OwlyError:
             self.toast(_("Couldn't run owly. Is Owly installed?"))
 
-    def _pick_receiver(self, paths: list[str]) -> None:
+    def _pick_receiver(self, *, paths: list[str] = (), url: str | None = None) -> None:
         browser = Browser(self.settings.device_name, owly=self.session.owly)
         browser.connect("log", self._on_log)
-        dialog = SendDialog(len(paths), browser)
-        dialog.connect("chosen", lambda _dialog, name: self._send(name, paths))
+        dialog = SendDialog(None if url else len(paths), browser)
+        dialog.connect("chosen", lambda _dialog, name: self._send(name, paths=paths, url=url))
         dialog.present(self)
 
-    def _send(self, receiver: str, paths: list[str]) -> None:
-        transfer = Transfer(receiver, paths, self.settings.device_name, owly=self.session.owly)
+    def _send(self, receiver: str, *, paths: list[str] = (), url: str | None = None) -> None:
+        transfer = Transfer(
+            receiver, paths, self.settings.device_name, owly=self.session.owly, url=url
+        )
         transfer.connect("log", self._on_log)
         row = TransferRow(transfer)
         row.connect("done", self._on_transfer_done)

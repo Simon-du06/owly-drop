@@ -183,3 +183,31 @@ def test_cancel_a_send(fake_owly, monkeypatch, wait_for):
     transfer.cancel()
     wait_for(lambda: finished)
     assert finished == [("cancelled", "")]
+
+
+def test_send_a_link(fake_owly, wait_for):
+    transfer = Transfer(
+        "Alice's iPhone", sender_name="Test PC", owly=fake_owly, url="https://example.com"
+    )
+    statuses, progress, finished = [], [], []
+    transfer.connect("status", lambda _t, status: statuses.append(status))
+    transfer.connect("progress", lambda _t, sent, total: progress.append((sent, total)))
+    transfer.connect("finished", lambda _t, *result: finished.append(result))
+    transfer.start()
+    wait_for(lambda: finished)
+    assert finished == [("delivered", "")]
+    assert statuses == ["connecting", "waiting", "sending"]
+    assert progress == []
+
+
+def test_transfer_requires_paths_or_url(fake_owly):
+    with pytest.raises(ValueError):
+        Transfer("Alice's iPhone", sender_name="Test PC", owly=fake_owly)
+    with pytest.raises(ValueError):
+        Transfer(
+            "Alice's iPhone",
+            [__file__],
+            "Test PC",
+            owly=fake_owly,
+            url="https://example.com",
+        )

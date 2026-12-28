@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import signal
 from collections.abc import Sequence
+from urllib.parse import urlsplit
 
 from gi.repository import GObject
 
@@ -14,6 +15,15 @@ from .process import OwlyProcess, owly_command
 CONNECTING = "connecting"  # looking for the receiver
 WAITING = "waiting"  # asking the receiver to accept
 SENDING = "sending"
+
+
+def is_http_url(text: str) -> bool:
+    """Whether text is an http(s) URL suitable for `owly send --url`."""
+    text = text.strip()
+    if not text or any(ch.isspace() for ch in text):
+        return False
+    parts = urlsplit(text)
+    return parts.scheme in ("http", "https") and bool(parts.netloc)
 
 
 class Transfer(GObject.Object):
@@ -39,11 +49,20 @@ class Transfer(GObject.Object):
     }
 
     def __init__(
-        self, receiver: str, paths: Sequence[str], sender_name: str, owly: str | None = None
+        self,
+        receiver: str,
+        paths: Sequence[str] = (),
+        sender_name: str = "",
+        owly: str | None = None,
+        *,
+        url: str | None = None,
     ) -> None:
         super().__init__()
+        if bool(paths) == bool(url):
+            raise ValueError("pass either paths or url")
         self.receiver = receiver
         self.paths = list(paths)
+        self.url = url
         self.sender_name = sender_name
         self.owly = owly or owly_command()
         self._proc: OwlyProcess | None = None
@@ -53,8 +72,12 @@ class Transfer(GObject.Object):
 
     def start(self) -> None:
         """Starts sending. Raises OwlyError if owly can't be run."""
-        argv = [self.owly, "send", "--to", self.receiver, "--name", self.sender_name, "--"]
-        self._proc = OwlyProcess(argv + self.paths, self._on_line, self._on_exit, self._on_partial)
+        argv = [self.owly, "send", "--to", self.receiver, "--name", self.sender_name]
+        if self.url:
+            argv += ["--url", self.url]
+        else:
+            argv += ["--", *self.paths]
+        self._proc = OwlyProcess(argv, self._on_line, self._on_exit, self._on_partial)
         self.emit("status", CONNECTING)
 
     def cancel(self) -> None:

@@ -2,6 +2,7 @@
 import pytest
 
 from owly_drop.backend import parser
+from owly_drop.backend.transfer import is_http_url
 
 
 @pytest.mark.parametrize(
@@ -90,3 +91,21 @@ def test_send_lines():
     assert parser.parse_send("err", "accepted") == parser.SendAccepted()
     assert parser.parse_send("err", "100 / 200 bytes") == parser.SendProgress(100, 200)
     assert parser.parse_send("err", "looking for a receiver for 30 s...") is None
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("https://example.com", True),
+        ("  http://example.com/a?b=1#top  ", True),
+        ("HTTPS://example.com/path", True),
+        ("", False),
+        ("example.com", False),
+        ("ftp://example.com/file", False),
+        ("javascript:alert(1)", False),
+        ("https://", False),
+        ("https://example.com/has space", False),
+    ],
+)
+def test_is_http_url(text, expected):
+    assert is_http_url(text) is expected

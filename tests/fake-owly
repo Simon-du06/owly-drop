@@ -73,6 +73,15 @@ case "${1:-}" in
     ;;
 
   send)
+    url=""
+    shift
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --url) url="$2"; shift ;;
+        --) break ;;
+      esac
+      shift
+    done
     echo "looking for \"Alice's iPhone\" for 30 s..." >&2
     sleep 0.1
     echo "sending to \"Alice's iPhone\" at [fe80::abcd]:8770" >&2
@@ -82,10 +91,12 @@ case "${1:-}" in
       hang) trap 'exit 130' INT; while :; do sleep 0.05; done ;;
     esac
     echo "accepted" >&2
-    printf '\r100 / 200 bytes' >&2
-    sleep 0.05
-    printf '\r200 / 200 bytes' >&2
-    echo >&2
+    if [ -z "$url" ]; then
+      printf '\r100 / 200 bytes' >&2
+      sleep 0.05
+      printf '\r200 / 200 bytes' >&2
+      echo >&2
+    fi
     echo "delivered"
     ;;
 

@@ -177,7 +177,19 @@ msgstr "_Refuser"
 msgid "_Accept"
 msgstr "_Accepter"
 
-#: src/owly_drop/send_dialog.py:27
+#: src/owly_drop/send_dialog.py:29 src/owly_drop/send_dialog.py:78
+msgid "Send Link"
+msgstr "Envoyer un lien"
+
+#: src/owly_drop/send_dialog.py:30
+msgid "_Cancel"
+msgstr "_Annuler"
+
+#: src/owly_drop/send_dialog.py:31
+msgid "_Send"
+msgstr "_Envoyer"
+
+#: src/owly_drop/send_dialog.py:81
 #, python-brace-format
 msgid "Send {n} File"
 msgid_plural "Send {n} Files"
@@ -394,12 +406,16 @@ msgid "Send"
 msgstr "Envoi"
 
 #: src/ui/window.ui:54
-msgid "Or drop files onto the window."
-msgstr "Ou glissez des fichiers sur la fenêtre."
+msgid "Or drop files or links onto the window."
+msgstr "Ou glissez des fichiers ou des liens sur la fenêtre."
 
 #: src/ui/window.ui:57
 msgid "_Send Files…"
 msgstr "_Envoyer des fichiers…"
+
+#: src/ui/window.ui:66
+msgid "_Send Link…"
+msgstr "Envoyer un _lien…"
 
 #: src/ui/window.ui:68
 msgid "Received"
